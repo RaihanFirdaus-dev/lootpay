@@ -17,16 +17,21 @@ const BENEFITS = [["LootCash", "Simpan saldo untuk top-up berikutnya."], ["Poin 
 export default function AuthForm({ mode }) {
   const reg = mode === "daftar";
   const router = useRouter();
-  const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", password: "" });
   const [show, setShow] = useState(false); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [agree, setAgree] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const lv = strength(f.password);
+  async function google() {
+    if (!supabase) return setMsg("Supabase belum dikonfigurasi.");
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/akun` } });
+    if (error) setMsg(error.message);
+  }
   async function submit(e) {
     e.preventDefault(); setMsg("");
     if (f.password.length < 6) return setMsg("Sandi minimal 6 karakter.");
     setBusy(true);
     const { data, error } = reg
-      ? await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name } } })
+      ? await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name, phone: f.phone } } })
       : await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
     setBusy(false);
     if (error) return setMsg(error.message);
@@ -41,6 +46,7 @@ export default function AuthForm({ mode }) {
       <form onSubmit={submit} className="panel mt-5 space-y-3 p-5">
         {reg && <input className="input" placeholder="Nama" value={f.name} onChange={set("name")} required aria-label="Nama" />}
         <input className="input" type="email" placeholder="Email" value={f.email} onChange={set("email")} required aria-label="Email" />
+        {reg && <input className="input" type="tel" placeholder="No. WhatsApp (mis. 0812xxxxxxx)" value={f.phone} onChange={set("phone")} required aria-label="No. WhatsApp" />}
         <div className="flex gap-2">
           <input className="input" type={show ? "text" : "password"} placeholder="Sandi" value={f.password} onChange={set("password")} required aria-label="Sandi" />
           <button type="button" className="btn" onClick={() => setShow(!show)}>{show ? "Sembunyikan" : "Lihat"}</button>
@@ -60,6 +66,14 @@ export default function AuthForm({ mode }) {
         {msg && <p className="text-warn" role="alert">{msg}</p>}
         <button className="btn btn-red w-full" disabled={busy || !supabase || (reg && !agree)}>{busy ? "Memproses..." : reg ? "Daftar" : "Masuk"}</button>
       </form>
+      <button type="button" className="btn mt-3 w-full" onClick={google}>Lanjut dengan Google</button>
+      {reg && (
+        <div className="panel mt-5 p-4">
+          <p className="text-mute">Pratinjau akunmu</p>
+          <p className="mt-1 text-lg font-bold">{f.name || "Nama kamu"}</p>
+          <p className="mt-1 flex flex-wrap gap-2"><span className="badge bg-line text-ink">ID: dibuat otomatis</span><span className="badge bg-warn/15 text-warn">TIER: BRONZE</span><span className="badge bg-line text-ink">0 POIN</span><span className="badge bg-line text-ink">LOOTCASH Rp0</span></p>
+        </div>
+      )}
       {reg && (
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {BENEFITS.map(([t, d]) => (

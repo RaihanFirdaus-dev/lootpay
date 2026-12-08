@@ -1,10 +1,12 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 body { @apply bg-bg text-ink text-base leading-relaxed antialiased; }
 @layer components {
-  .panel { @apply bg-panel border border-line rounded-lg shadow-sm; }
-  .input { @apply w-full bg-bg border border-line rounded-md px-3.5 py-3 text-base placeholder:text-mute focus:outline-none focus:border-red focus-visible:ring-2 focus-visible:ring-red/40; }
-  .btn { @apply inline-flex items-center justify-center rounded-md px-4 py-2.5 text-base font-semibold border border-line hover:border-mute focus-visible:ring-2 focus-visible:ring-red/40 disabled:opacity-50; }
-  .btn-red { @apply bg-red border-red text-white hover:bg-red/90 hover:border-red; }
-  .badge { @apply inline-block rounded px-2 py-0.5 text-sm font-semibold; }
+  .panel { @apply bg-panel border border-line rounded shadow-sm; }
+  .input { @apply w-full bg-bg border border-line rounded px-3.5 py-3 text-base placeholder:text-mute focus:outline-none focus:border-red focus-visible:ring-2 focus-visible:ring-red/30; }
+  .btn { @apply inline-flex items-center justify-center rounded border border-line bg-panel px-4 py-2.5 font-mono text-sm font-bold uppercase tracking-wide hover:border-ink focus-visible:ring-2 focus-visible:ring-red/40 disabled:opacity-50; }
+  .btn-red { @apply border-red bg-red text-white hover:border-red hover:bg-red/90; }
+  .badge { @apply inline-block rounded-sm px-1.5 py-0.5 font-mono text-xs font-bold uppercase; }
+  .tag { @apply font-mono text-xs font-semibold uppercase tracking-wider text-mute; }
+  .bar { @apply flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-panel px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-mute; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

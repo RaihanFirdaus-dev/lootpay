@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { getOrders } from "@/lib/orders";
 import { rp } from "@/lib/data";
 import { CS_WA } from "@/lib/config";
+import Security from "@/components/Security";
 export default function Akun() {
   const [user, setUser] = useState(null); const [orders, setOrders] = useState([]); const [notif, setNotif] = useState(true);
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function Akun() {
       setUser(u);
       if (!u) return;
       const { data: rows } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
-      if (rows) setOrders(rows.map((r) => ({ id: r.code, game: r.game_name, item: r.item_label, accountId: r.server_id ? `${r.account_id} (${r.server_id})` : r.account_id, price: r.price, status: r.status })));
+      if (rows) setOrders(rows.map((r) => ({ id: r.code, game: r.game_name, item: r.item_label, accountId: r.server_id ? `${r.account_id} (${r.server_id})` : r.account_id, price: r.price, date: r.created_at, status: r.status })));
     });
   }, []);
   function toggle() {
@@ -50,17 +51,18 @@ export default function Akun() {
           {CS_WA ? <a className="btn btn-red shrink-0" href={`https://wa.me/${CS_WA}`} target="_blank" rel="noreferrer">Hubungi CS</a> : <span className="text-sm text-mute">Segera hadir</span>}
         </div>
       </div>
+      {user && <Security user={user} />}
       <div className="panel mt-6 overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="text-mute"><tr><th className="p-3">ID</th><th className="p-3">Game</th><th className="p-3">Item</th><th className="p-3">Akun</th><th className="p-3">Total</th><th className="p-3">Status</th></tr></thead>
+          <thead className="text-mute"><tr><th className="p-3">ID</th><th className="p-3">Tanggal</th><th className="p-3">Game</th><th className="p-3">Item</th><th className="p-3">Akun</th><th className="p-3">Total</th><th className="p-3">Status</th></tr></thead>
           <tbody>
             {orders.map((o) => (
               <tr key={o.id} className="border-t border-line">
-                <td className="p-3 font-mono">{o.id}</td><td className="p-3">{o.game}</td><td className="p-3">{o.item}</td><td className="p-3">{o.accountId}</td><td className="p-3">{rp(o.price)}</td>
-                <td className="p-3"><span className="badge bg-ok/15 text-ok">{o.status}</span></td>
+                <td className="p-3 font-mono">{o.id}</td><td className="p-3">{o.date ? new Date(o.date).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</td><td className="p-3">{o.game}</td><td className="p-3">{o.item}</td><td className="p-3">{o.accountId}</td><td className="p-3">{rp(o.price)}</td>
+                <td className="p-3"><span className={`badge ${o.status === "FAILED" ? "bg-red/15 text-red" : ["SUKSES", "SUCCESS"].includes(o.status) ? "bg-ok/15 text-ok" : "bg-warn/15 text-warn"}`}>{o.status}</span></td>
               </tr>
             ))}
-            {!orders.length && <tr><td colSpan={6} className="p-6 text-center text-mute">Belum ada transaksi. <Link href="/" className="text-ink underline">Pilih game</Link> untuk top-up pertamamu.</td></tr>}
+            {!orders.length && <tr><td colSpan={7} className="p-6 text-center text-mute">Belum ada transaksi. <Link href="/" className="text-ink underline">Pilih game</Link> untuk top-up pertamamu.</td></tr>}
           </tbody>
         </table>
       </div>
