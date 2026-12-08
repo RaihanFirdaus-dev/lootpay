@@ -10,7 +10,11 @@ export default function RootLayout({ children }) {
       <body className="font-body">
         <Navbar />
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="border-t border-line py-6 text-center text-sm text-mute">LootPay · proyek PBL TRPL Polmed · data dummy</footer>
+        <footer className="border-t border-line py-8 text-center text-sm text-mute">
+          <p className="font-head text-base font-bold text-ink">LootPay</p>
+          <p className="mt-1">Operasional 24/7 · Proses otomatis setelah pembayaran · Bantuan 24 jam</p>
+          <p className="mt-1">Proyek PBL TRPL Polmed · data dummy</p>
+        </footer>
       </body>
     </html>
   );
