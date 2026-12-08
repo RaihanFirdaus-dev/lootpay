@@ -1,0 +1,1 @@
+import AuthForm from "@/components/AuthForm"; export const metadata = { title: "Masuk - LootPay" }; export default function Page() { return <AuthForm mode="masuk" />; }
